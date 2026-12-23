@@ -1,0 +1,24 @@
+"""The ${name} job. Stubs from `uv run poe new-job`: each fails until it is written.
+
+The four cases come from docs/agents/add-job.md, step 3.
+"""
+
+import pytest
+
+pytestmark = pytest.mark.db
+
+
+${marks}def test_one_run_does_the_work() -> None:
+    pytest.fail("Not written yet: one run does the work")
+
+
+def test_a_second_run_changes_nothing_more() -> None:
+    pytest.fail("Not written yet: a second run changes nothing more")
+
+
+def test_two_copies_at_once_do_not_repeat_the_work() -> None:
+    pytest.fail("Not written yet: two copies at once do not do the work twice")
+
+
+def test_a_failure_is_recorded_without_health_data() -> None:
+    pytest.fail("Not written yet: a failure is recorded without health data")

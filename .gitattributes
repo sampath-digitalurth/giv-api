@@ -1,0 +1,7 @@
+# Same line endings on every machine, so checks and hashes agree on Windows and Linux.
+* text=auto eol=lf
+*.ps1 text eol=crlf
+*.png binary
+
+# The team's SQL is copied byte for byte; its SHA-256 sums sit in db/schema/manifest.toml.
+db/schema/*.sql -text

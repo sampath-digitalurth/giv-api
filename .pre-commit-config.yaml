@@ -1,0 +1,50 @@
+# Checks before each commit. Install once with: uv run pre-commit install
+# The local hooks run the same tool versions as CI, from uv.lock.
+# Pre-commit can be skipped, so CI repeats every one of these.
+repos:
+  - repo: https://github.com/pre-commit/pre-commit-hooks
+    rev: v5.0.0
+    hooks:
+      - id: check-yaml
+      - id: check-toml
+      - id: check-json
+      - id: check-merge-conflict
+      - id: check-added-large-files
+      - id: detect-private-key
+      - id: end-of-file-fixer
+        exclude: ^(db/schema/|contracts/|docs/generated/)
+      - id: trailing-whitespace
+        exclude: ^(db/schema/|contracts/|docs/generated/)
+      - id: no-commit-to-branch
+        args: [--branch, main]
+
+  - repo: local
+    hooks:
+      - id: ruff-format
+        name: ruff format
+        entry: uv run ruff format
+        language: system
+        types_or: [python, pyi]
+      - id: ruff-check
+        name: ruff check
+        entry: uv run ruff check --fix
+        language: system
+        types_or: [python, pyi]
+      - id: mypy
+        name: mypy (strict)
+        entry: uv run mypy
+        language: system
+        pass_filenames: false
+        types: [python]
+      - id: import-linter
+        name: import-linter
+        entry: uv run lint-imports
+        language: system
+        pass_filenames: false
+        types: [python]
+      - id: project-checks
+        name: project checks
+        entry: uv run python -m tools.checks
+        language: system
+        pass_filenames: false
+        always_run: true

@@ -1,0 +1,40 @@
+# Code owners for giv-api.
+#
+# The team handles below are placeholders. Replace them once open question 1
+# (where the code lives, and in which organisation) is answered.
+#
+# Paths with no line here need approval from any reviewer:
+#   src/giv/modules/, tests/, docs/specs/
+# docs/generated/ needs no owner: CI rebuilds it and compares.
+#
+# GitHub asks one listed owner per path to approve. Where two roles must both
+# approve (the API contract), branch rules and the pull request template ask for both.
+# Later lines win over earlier ones.
+
+# Guardrails: changed by a person, reviewed by the API lead.
+# These two lines cover every AGENTS.md and CLAUDE.md, including module notes.
+AGENTS.md                      @giv-team/api-lead
+CLAUDE.md                      @giv-team/api-lead
+/.claude/                      @giv-team/api-lead
+/.github/                      @giv-team/api-lead
+/.pre-commit-config.yaml       @giv-team/api-lead
+
+# Decision records
+/docs/adr/                     @giv-team/api-lead
+
+# Dependencies
+/pyproject.toml                @giv-team/api-lead
+/uv.lock                       @giv-team/api-lead
+
+# Core plumbing that guards data access
+/src/giv/core/db/              @giv-team/api-lead
+/src/giv/core/auth/            @giv-team/api-lead
+/src/giv/core/crypto.py        @giv-team/api-lead
+/src/giv/core/audit.py         @giv-team/api-lead
+
+# API contract: the API lead and a mobile reviewer
+/contracts/openapi.json        @giv-team/api-lead @giv-team/mobile
+
+# Database scripts
+/db/schema/                    @giv-team/db-owner
+/db/proposed/                  @giv-team/db-owner @giv-team/api-lead

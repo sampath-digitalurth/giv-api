@@ -1,0 +1,259 @@
+{
+  "components": {
+    "schemas": {
+      "AppConfigResponse": {
+        "additionalProperties": false,
+        "properties": {
+          "bottomTabs": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Tabs to show, in order (HOME-06.2). Names the app does not know are passed through for it to ignore (HOME-06.11). null means none is in effect or the stored value is not a list of text values: use the value bundled with the app (HOME-06.10).",
+            "examples": [
+              [
+                "home"
+              ]
+            ],
+            "title": "Bottomtabs"
+          },
+          "flags": {
+            "additionalProperties": {
+              "type": "boolean"
+            },
+            "description": "Every feature flag, worked out for this platform, app version and user (HOME-01.8). A flag the app does not find here is off.",
+            "examples": [
+              {
+                "home_tile_sam": false
+              }
+            ],
+            "title": "Flags",
+            "type": "object"
+          }
+        },
+        "required": [
+          "bottomTabs",
+          "flags"
+        ],
+        "title": "AppConfigResponse",
+        "type": "object"
+      },
+      "FieldProblemBody": {
+        "properties": {
+          "field": {
+            "title": "Field",
+            "type": "string"
+          },
+          "message": {
+            "title": "Message",
+            "type": "string"
+          }
+        },
+        "required": [
+          "field",
+          "message"
+        ],
+        "title": "FieldProblemBody",
+        "type": "object"
+      },
+      "Platform": {
+        "enum": [
+          "ios",
+          "android",
+          "web"
+        ],
+        "title": "Platform",
+        "type": "string"
+      },
+      "ProblemDetails": {
+        "description": "RFC 9457 problem body. `code` is giv's machine-readable reason; `type` is urn:giv:problem:<code>.",
+        "properties": {
+          "code": {
+            "title": "Code",
+            "type": "string"
+          },
+          "detail": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Detail"
+          },
+          "errors": {
+            "anyOf": [
+              {
+                "items": {
+                  "$ref": "#/components/schemas/FieldProblemBody"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Errors"
+          },
+          "instance": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Instance"
+          },
+          "status": {
+            "title": "Status",
+            "type": "integer"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          },
+          "type": {
+            "title": "Type",
+            "type": "string"
+          }
+        },
+        "required": [
+          "type",
+          "title",
+          "status",
+          "code"
+        ],
+        "title": "ProblemDetails",
+        "type": "object"
+      }
+    },
+    "securitySchemes": {
+      "EntraExternalId": {
+        "description": "Access token from Entra External ID",
+        "scheme": "bearer",
+        "type": "http"
+      }
+    }
+  },
+  "info": {
+    "title": "giv API",
+    "version": "0.1.0"
+  },
+  "openapi": "3.1.0",
+  "paths": {
+    "/v1/config": {
+      "get": {
+        "description": "Signed-in or not: the Welcome screen asks before sign-in, Home after. A bad token is still 401.",
+        "operationId": "get_config",
+        "parameters": [
+          {
+            "description": "The app's platform.",
+            "in": "query",
+            "name": "platform",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/Platform",
+              "description": "The app's platform."
+            }
+          },
+          {
+            "description": "The app's version, such as 1.0.0.",
+            "in": "query",
+            "name": "appVersion",
+            "required": true,
+            "schema": {
+              "description": "The app's version, such as 1.0.0.",
+              "maxLength": 14,
+              "pattern": "^[0-9]{1,4}(\\.[0-9]{1,4}){0,2}$",
+              "title": "Appversion",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AppConfigResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              },
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              },
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            },
+            "description": "Unprocessable Content"
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              },
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            },
+            "description": "Internal Server Error"
+          }
+        },
+        "security": [
+          {
+            "EntraExternalId": []
+          },
+          {}
+        ],
+        "summary": "App configuration: bottom tabs and feature flags",
+        "tags": [
+          "home"
+        ],
+        "x-phi": false,
+        "x-requirements": [
+          "HOME-06",
+          "HOME-01"
+        ]
+      }
+    }
+  }
+}

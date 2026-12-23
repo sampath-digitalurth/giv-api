@@ -1,0 +1,47 @@
+# Written by `uv run poe sync-schema`. Do not edit by hand.
+# `uv run poe checks` (schema checksums) fails when a file here differs from its sum.
+
+source = "the team's db_schema folder"
+version = "1.0"
+synced = "2026-12-23"
+
+# Files that build a database, in order (tools/dbload.py and the test harness).
+run = ["000_extensions.sql", "001_sprint1.sql", "001a_sprint1_seed.sql", "rls_policies.sql"]
+
+# Run as the database superuser (extensions, roles, schema). Every other file runs as giv_migrator.
+run_as_superuser = ["000_extensions.sql"]
+
+# Named in `run` but not received yet. The loader skips them, and tests insert the rows they need.
+pending = ["001a_sprint1_seed.sql"]
+
+[[files]]
+name = "000_extensions.sql"
+sha256 = "0e14b597fd168719e8d0784c78145c9f7452d6280158168b1a0e9253e2349426"
+
+[[files]]
+name = "001_sprint1.sql"
+sha256 = "f84e267b232cfc1bf8039d002815f812afca92a78a838a10c7ba45cac8d0b10a"
+
+[[files]]
+name = "002_sprint2.sql"
+sha256 = "c7f18e49b683af0594a0c741143ab58d7d6e9292460ae9968a13f7d95480f51c"
+
+[[files]]
+name = "003_sprint3.sql"
+sha256 = "0431c5ef7ae6e7dff8168dfac52db1f5e2cd3d958c194f2d31bc99870e46a0bd"
+
+[[files]]
+name = "004_sprint4.sql"
+sha256 = "4ca3f428a545613ab778e6fe805937876df5fe3a64bccb8387ccd2eba550f057"
+
+[[files]]
+name = "005_phase2.sql"
+sha256 = "333a8559e5e7f7b2bc2d51f7e2583416bfa7daa594ecb831f49454657d36c681"
+
+[[files]]
+name = "full_schema.sql"
+sha256 = "32e6e81beb33a5be62e27c48fa4bb7f15dc237f8ecc21bb0b5f7cf5cc62da871"
+
+[[files]]
+name = "rls_policies.sql"
+sha256 = "5845e71168b02a893d4d850cf59b80047e5d0e81749b362c4fc0d6ff847f5262"

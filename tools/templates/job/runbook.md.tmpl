@@ -1,0 +1,17 @@
+## ${name}
+
+**What it does.** TODO.
+
+**Schedule.** `${schedule}` (UTC): TODO, in words.
+
+**Service purpose.** `${purpose}`.
+
+**Repeat-safe.** TODO: what a second run, or two copies at once, would do.
+
+**Needs.** TODO: anything beyond the database, or "Nothing else."
+
+**When it fails.**
+
+1. Find the job's run in Application Insights by its name, and read the error class.
+2. TODO: what each likely error means, and what to do about it.
+3. Once the cause is fixed, run it again with `uv run poe job ${name}`, if a re-run is safe.

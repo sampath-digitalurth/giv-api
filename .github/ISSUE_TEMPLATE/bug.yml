@@ -1,0 +1,58 @@
+name: Bug
+description: Report behaviour that differs from a requirement document or a spec.
+title: "[<ID>] <short description>"
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        If health data may have been exposed, tell the API lead at once and follow the incident runbook in `docs/runbooks/` before filing this issue.
+        Never paste real names, emails, tokens or health details. Use made-up examples.
+  - type: input
+    id: subfeature
+    attributes:
+      label: Sub-feature ID
+      placeholder: CIR-05
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      placeholder: |
+        1.
+        2.
+        3.
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected
+      description: What should happen, with the statement or criterion ID if you know it.
+    validations:
+      required: true
+  - type: textarea
+    id: actual
+    attributes:
+      label: Actual
+      description: What happened. Give the request id if the error reply shows one; do not paste reply bodies that hold personal data.
+    validations:
+      required: true
+  - type: dropdown
+    id: health_data
+    attributes:
+      label: Was health data exposed?
+      options:
+        - "No"
+        - "Yes"
+        - "Unknown"
+    validations:
+      required: true
+  - type: checkboxes
+    id: privacy
+    attributes:
+      label: Privacy
+      options:
+        - label: This report holds no real patient data, names, emails or tokens.
+          required: true

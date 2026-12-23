@@ -1,0 +1,27 @@
+"""TODO: what the ${name} job does and why, in a line or two.
+
+TODO: why a second run, or two copies at once, do no harm. Steps: docs/agents/add-job.md.
+Runbook: the ${name} section of docs/runbooks/jobs.md.
+"""
+
+from giv.core.db import ServicePurpose
+from giv.core.logging import get_logger
+from giv.worker.jobs.base import JobContext, JobSpec
+
+log = get_logger(__name__)
+
+
+async def run(context: JobContext) -> None:
+    """Open sessions only as context.db.service(ServicePurpose.${member}). Log ids and counts."""
+    msg = "the ${name} job is not built yet"
+    raise NotImplementedError(msg)
+
+
+JOB = JobSpec(
+    name="${name}",
+    schedule="${schedule}",
+    purpose=ServicePurpose.${member},
+    repeat_safety="TODO: what a second run, or two copies at once, would do",
+    description="TODO: what the job does, in one line",
+    run=run,
+)

@@ -1,0 +1,52 @@
+# Local development only. The password belongs to this machine's throwaway database.
+#
+#   uv run poe db-up      starts PostgreSQL 16 with pgvector on 127.0.0.1:5432
+#   uv run poe db-reset   builds the giv database and the made-up sample families
+#
+# The api and worker services run the built image instead of `uv run poe serve`:
+#   docker compose -f deploy/compose.yaml --profile app up --build
+# For them, the database URLs in .env must use the host name postgres, not 127.0.0.1.
+name: giv
+
+services:
+  postgres:
+    image: pgvector/pgvector:pg16
+    environment:
+      POSTGRES_PASSWORD: postgres
+    ports:
+      - "127.0.0.1:5432:5432"
+    volumes:
+      - giv-pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  api:
+    profiles: ["app"]
+    build:
+      context: ..
+      dockerfile: deploy/Dockerfile
+    env_file: ../.env
+    ports:
+      - "127.0.0.1:8000:8000"
+    volumes:
+      - ../.local:/app/.local
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+  worker:
+    profiles: ["app"]
+    build:
+      context: ..
+      dockerfile: deploy/Dockerfile
+    command: ["giv-worker"]
+    env_file: ../.env
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+volumes:
+  giv-pgdata:

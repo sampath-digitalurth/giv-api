@@ -1,0 +1,50 @@
+# The requirement documents the specs follow, one entry per ID prefix.
+# `uv run poe checks` compares each spec's source_version with `version` here: when a new
+# version of a document arrives, change it here first, then sync each spec
+# (docs/agents/sync-spec.md). Sub-feature titles are as the documents give them.
+
+prefixes:
+  ACC:
+    document: giv - Requirements - Accounts and sign-in
+    version: "1.1"
+    module: accounts
+    subfeatures:
+      ACC-01: Welcome screen
+      ACC-02: Sign up
+      ACC-03: Sign in and sign out
+  ONB:
+    document: giv - Requirements - Getting started
+    version: "1.1"
+    module: onboarding
+    subfeatures:
+      ONB-01: Intro screen
+      ONB-02: Five-question survey
+      ONB-03: Relationship follow-up and name
+      ONB-04: Skip any question
+      ONB-05: Completion screen
+      ONB-06: Answers saved and reused
+      ONB-08: Invited caregiver onboarding
+  CIR:
+    document: giv - Requirements - Care Circle and roles
+    version: "1.1"
+    module: circles
+    subfeatures:
+      CIR-01: Care circle foundations
+      CIR-02: Profile of the person you care for
+      CIR-03: Roles and permissions
+      CIR-04: Invite a caregiver by email
+      CIR-05: Invitee joins with own login
+  HOME:
+    document: giv - Requirements - Home and profile switcher
+    version: "1.1"
+    module: home
+    subfeatures:
+      HOME-01: Home screen
+      HOME-05: Profile switcher
+      HOME-06: Bottom tabs
+  NOT:
+    document: giv - Requirements - Reminders and notifications
+    version: "1.1"
+    module: notifications
+    subfeatures:
+      NOT-05: Account invite email

@@ -1,0 +1,73 @@
+# CI is a thin wrapper over the same poe tasks people and agents run (ADR-0016).
+name: ci
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  verify:
+    name: verify (Linux, PostgreSQL 16)
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      GIV_REQUIRE_DB: "1"
+      GIV_BASE_REF: origin/${{ github.base_ref || 'main' }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: astral-sh/setup-uv@v6
+        with:
+          enable-cache: true
+      - run: uv python install
+      - run: uv sync --locked
+      - run: uv run poe verify
+
+  verify-windows:
+    name: verify-fast (Windows)
+    runs-on: windows-latest
+    timeout-minutes: 30
+    env:
+      GIV_BASE_REF: origin/${{ github.base_ref || 'main' }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: astral-sh/setup-uv@v6
+        with:
+          enable-cache: true
+      - run: uv python install
+      - run: uv sync --locked
+      - run: uv run poe verify-fast
+
+  contract:
+    name: contract changes
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      BASE_REF: ${{ github.base_ref }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Flag breaking changes to contracts/openapi.json
+        shell: bash
+        run: |
+          mkdir -p "$RUNNER_TEMP/base"
+          if ! git show "origin/${BASE_REF}:contracts/openapi.json" > "$RUNNER_TEMP/base/openapi.json" 2>/dev/null; then
+            echo "No contract on the base branch yet; nothing to compare."
+            exit 0
+          fi
+          docker run --rm \
+            -v "$RUNNER_TEMP/base:/base:ro" -v "$PWD/contracts:/head:ro" \
+            tufin/oasdiff breaking /base/openapi.json /head/openapi.json --fail-on ERR

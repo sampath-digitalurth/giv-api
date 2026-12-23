@@ -1,0 +1,3 @@
+# Every issue starts from a form, so it names its sub-feature and keeps real patient data out.
+# Security and privacy problems follow SECURITY.md, not a public issue.
+blank_issues_enabled: false

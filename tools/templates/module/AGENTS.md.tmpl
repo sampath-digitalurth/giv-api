@@ -1,0 +1,20 @@
+# Module: ${module}
+
+Status: not built. Write the spec first: `uv run poe new-spec ${first_id}`.
+
+## What it owns
+
+| Sub-feature | Server part (expected) |
+| --- | --- |
+${subfeature_rows}
+
+Tables: none yet. List each table this module reads or writes once its specs settle them.
+
+## Rules for this module
+
+- None yet. Add each rule its specs settle, with the requirement ID behind it.
+
+## Files
+
+`uv run poe new-endpoint ${module} <name> ...` creates router.py, schemas.py, service.py,
+repository.py and models.py on first use. Already here: `errors.py`, `public.py`.

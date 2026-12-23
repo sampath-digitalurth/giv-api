@@ -1,0 +1,64 @@
+# Slower checks, once a night and on demand.
+name: nightly
+
+on:
+  schedule:
+    - cron: "0 2 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  fuzz:
+    name: fuzz the API against its contract
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    env:
+      GIV_REQUIRE_DB: "1"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+        with:
+          enable-cache: true
+      - run: uv python install
+      - run: uv sync --locked
+      - run: uv run poe test-fuzz
+
+  vulnerabilities:
+    name: known vulnerabilities in dependencies
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+      - run: uv python install
+      - run: uv sync --locked
+      - run: uv export --format requirements-txt --no-emit-project --output-file "$RUNNER_TEMP/requirements.txt"
+      - run: uv run pip-audit --requirement "$RUNNER_TEMP/requirements.txt" --require-hashes --disable-pip
+
+  links:
+    name: documents and links
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+      - run: uv python install
+      - run: uv sync --locked
+      - run: uv run python -m tools.checks --only links
+      - run: uv run poe docs-check
+
+  image:
+    name: container image scan
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - run: docker build --file deploy/Dockerfile --tag giv-api:nightly .
+      - uses: aquasecurity/trivy-action@0.28.0
+        with:
+          image-ref: giv-api:nightly
+          severity: CRITICAL,HIGH
+          ignore-unfixed: true
+          exit-code: "1"

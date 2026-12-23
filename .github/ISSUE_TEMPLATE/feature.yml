@@ -1,0 +1,40 @@
+name: Sub-feature
+description: Ask for one sub-feature from a requirement document to be built.
+title: "[<ID>] <sub-feature name>"
+labels: ["feature"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        One issue per sub-feature. The requirement document decides behaviour, and the spec folder in `docs/specs/` is made from it.
+        Use made-up examples only: no real names, emails or health details.
+  - type: input
+    id: subfeature
+    attributes:
+      label: Sub-feature ID
+      description: The ID from the requirement document.
+      placeholder: CIR-04
+    validations:
+      required: true
+  - type: input
+    id: document_version
+    attributes:
+      label: Requirement document and version
+      description: The document title and the version to build to.
+      placeholder: Care Circle and roles, 1.1
+    validations:
+      required: true
+  - type: textarea
+    id: summary
+    attributes:
+      label: Summary
+      description: What the sub-feature does, in one to three sentences.
+    validations:
+      required: true
+  - type: textarea
+    id: notes
+    attributes:
+      label: Notes
+      description: Dependencies, open questions, or anything decided since the document was issued.
+    validations:
+      required: false

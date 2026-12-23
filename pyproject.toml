@@ -1,0 +1,258 @@
+[project]
+name = "giv-api"
+version = "0.1.0"
+description = "giv API and worker: one FastAPI codebase with three entry points (api, worker, job)."
+readme = "README.md"
+requires-python = ">=3.14"
+license = { text = "Proprietary" }
+# Every library here has a row in docs/architecture/dependencies.md (checked by `poe checks`).
+dependencies = [
+    "fastapi>=0.115",
+    "uvicorn[standard]>=0.34",
+    "pydantic>=2.11",
+    "pydantic-settings>=2.9",
+    "sqlalchemy[asyncio]>=2.0.40",
+    "asyncpg>=0.30",
+    "pyjwt[crypto]>=2.10",
+    "cryptography>=44",
+    "httpx>=0.28",
+    "structlog>=25.1",
+    "tzdata>=2025.1",
+    "azure-identity>=1.21",
+    "azure-keyvault-secrets>=4.9",
+    "azure-communication-email>=1.0",
+    "azure-monitor-opentelemetry>=1.6",
+]
+
+[project.scripts]
+giv-api = "giv.api.main:main"
+giv-worker = "giv.worker.main:main"
+giv-job = "giv.worker.main:job_main"
+
+[dependency-groups]
+dev = [
+    "pytest>=8.3",
+    "pytest-asyncio>=1.0",
+    "pytest-cov>=6.0",
+    "hypothesis>=6.130",
+    "testcontainers>=4.10",
+    "ruff>=0.11",
+    "mypy>=1.15",
+    "import-linter>=2.3",
+    "pre-commit>=4.2",
+    "poethepoet>=0.34",
+    "pyyaml>=6.0",
+    "types-pyyaml>=6.0",
+    "pip-audit>=2.9",
+]
+
+[tool.uv]
+# uv.lock was written by uv 0.14; an older uv may misread it.
+required-version = ">=0.14"
+
+[build-system]
+requires = ["hatchling>=1.26"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/giv"]
+
+# ---------------------------------------------------------------- poe tasks
+# One command per task, the same on Windows, Linux and CI: `uv run poe <task>`.
+# AGENTS.md names these tasks; `poe checks` fails if a named task disappears.
+
+[tool.poe.tasks.fmt]
+help = "Format all Python files"
+cmd = "ruff format ."
+
+[tool.poe.tasks.format-check]
+help = "Fail if any file needs formatting"
+cmd = "ruff format --check ."
+
+[tool.poe.tasks.lint]
+help = "ruff lint rules, including DTZ (no naive datetimes)"
+cmd = "ruff check ."
+
+[tool.poe.tasks.typecheck]
+help = "mypy in strict mode over src/ and tools/"
+cmd = "python -m mypy"
+
+[tool.poe.tasks.layers]
+help = "import-linter contracts between api, modules, core, adapters and worker"
+cmd = "lint-imports"
+
+[tool.poe.tasks.checks]
+help = "Project checks: traceability, spec versions and tasks, dependencies, changes notes, AGENTS.md, conventions, schema checksums, links"
+cmd = "python -m tools.checks"
+
+[tool.poe.tasks.test]
+help = "Every test except the nightly fuzzing (needs Docker or GIV_TEST_DATABASE_URL)"
+cmd = "python -m pytest -m 'not fuzz'"
+
+[tool.poe.tasks.test-fast]
+help = "Tests that need no database"
+cmd = "python -m pytest -m 'not db and not fuzz'"
+
+[tool.poe.tasks.test-db]
+help = "Tests that need PostgreSQL"
+cmd = "python -m pytest -m 'db and not fuzz'"
+
+[tool.poe.tasks.test-fuzz]
+help = "Long property and fuzz tests (nightly)"
+cmd = "python -m pytest -m fuzz"
+
+[tool.poe.tasks.docs]
+help = "Rebuild contracts/openapi.json and docs/generated/"
+cmd = "python -m tools.gendocs"
+
+[tool.poe.tasks.docs-check]
+help = "Fail if contracts/openapi.json or docs/generated/ is out of date"
+cmd = "python -m tools.gendocs --check"
+
+[tool.poe.tasks.verify-fast]
+help = "The quick subset the Claude Code Stop hook runs"
+sequence = ["format-check", "lint", "typecheck", "layers", "checks", "test-fast"]
+ignore_fail = "return_non_zero"
+
+[tool.poe.tasks.verify]
+help = "Everything CI runs"
+sequence = ["format-check", "lint", "typecheck", "layers", "checks", "docs-check", "test"]
+ignore_fail = "return_non_zero"
+
+[tool.poe.tasks.serve]
+help = "Run the API locally with reload"
+cmd = "python -m uvicorn giv.api.app:create_app --factory --reload --host 127.0.0.1 --port 8000 --no-access-log"
+
+[tool.poe.tasks.worker]
+help = "Run the outbox relay locally"
+cmd = "python -m giv.worker"
+
+[tool.poe.tasks.job]
+help = "Run one scheduled job once: poe job <name>"
+cmd = "python -m giv.worker job"
+
+[tool.poe.tasks.token]
+help = "Print a stand-in sign-in token for local runs: poe token --user a1"
+cmd = "python -m tools.dev_token"
+
+[tool.poe.tasks.db-up]
+help = "Start the local PostgreSQL 16 (pgvector) from deploy/compose.yaml"
+cmd = "docker compose -f deploy/compose.yaml up -d postgres"
+
+[tool.poe.tasks.db-reset]
+help = "Recreate the local database from db/schema and the made-up sample families"
+cmd = "python -m tools.dbload --reset"
+
+[tool.poe.tasks.sync-schema]
+help = "Copy the team's SQL into db/schema with checksums: poe sync-schema --from <folder> --version <x.y>"
+cmd = "python -m tools.sync_schema"
+
+[tool.poe.tasks.new-module]
+help = "Scaffold a module: poe new-module <name> --prefix <PREFIX>"
+cmd = "python -m tools.scaffold module"
+
+[tool.poe.tasks.new-endpoint]
+help = "Scaffold a call: poe new-endpoint <module> <name> --method POST --path /things --req ABC-01"
+cmd = "python -m tools.scaffold endpoint"
+
+[tool.poe.tasks.new-job]
+help = "Scaffold a scheduled job: poe new-job <name> --schedule '0 3 * * *' --purpose <service_purpose>"
+cmd = "python -m tools.scaffold job"
+
+[tool.poe.tasks.new-spec]
+help = "Start a spec folder: poe new-spec CIR-04 --title 'Invite a caregiver by email'"
+cmd = "python -m tools.scaffold spec"
+
+[tool.poe.tasks.new-adr]
+help = "Draft a decision record: poe new-adr 'Title'"
+cmd = "python -m tools.scaffold adr"
+
+[tool.poe.tasks.release-notes]
+help = "Build CHANGELOG.md from changes/: poe release-notes --version 0.2.0"
+cmd = "python -m tools.release_notes"
+
+# ---------------------------------------------------------------- ruff
+[tool.ruff]
+line-length = 100
+src = ["src", "tests", "tools"]
+extend-exclude = ["db", "deploy", "docs", "contracts"]
+
+[tool.ruff.lint]
+select = ["E", "W", "F", "I", "B", "UP", "DTZ", "S", "N", "SIM", "RUF", "ASYNC", "PT", "T20", "PTH"]
+# E501: the formatter owns line length. N818: error classes are named for what happened,
+# like the error codes they map to (NotFound, Conflict), not with an Error suffix.
+ignore = ["E501", "N818"]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/**" = ["S101", "S105", "S106", "S108", "S311"]
+"tools/**" = ["S603", "S607", "T201"]
+".claude/hooks/**" = ["S603", "S607", "T201"]
+
+[tool.ruff.lint.flake8-bugbear]
+extend-immutable-calls = ["fastapi.Depends", "fastapi.Query", "fastapi.Header", "fastapi.Path", "fastapi.Body"]
+
+[tool.ruff.lint.isort]
+known-first-party = ["giv", "tools", "tests"]
+
+# ---------------------------------------------------------------- mypy
+[tool.mypy]
+strict = true
+files = ["src", "tools"]
+mypy_path = "src"
+explicit_package_bases = true
+warn_unreachable = true
+plugins = ["pydantic.mypy"]
+
+[[tool.mypy.overrides]]
+module = ["asyncpg", "asyncpg.*", "testcontainers.*", "azure.*"]
+ignore_missing_imports = true
+
+[tool.pydantic-mypy]
+init_forbid_extra = true
+init_typed = true
+warn_required_dynamic_aliases = true
+
+# ---------------------------------------------------------------- pytest
+[tool.pytest.ini_options]
+minversion = "8.0"
+testpaths = ["tests"]
+pythonpath = ["."]
+addopts = ["-ra", "--strict-markers", "--strict-config"]
+asyncio_mode = "auto"
+asyncio_default_fixture_loop_scope = "function"
+markers = [
+    "req(*ids): the requirement statements or acceptance criteria this test proves",
+    "bug(id): the bug this test reproduces",
+    "db: needs PostgreSQL 16 (Testcontainers, or GIV_TEST_DATABASE_URL)",
+    "fuzz: long property and fuzz tests, run nightly",
+]
+
+# ---------------------------------------------------------------- import-linter
+# Package boundaries. Rules inside a module (router -> service -> repository) are
+# checked by tests/architecture/test_layers.py.
+[tool.importlinter]
+root_package = "giv"
+
+[[tool.importlinter.contracts]]
+name = "core depends on nothing else in giv"
+type = "forbidden"
+source_modules = ["giv.core"]
+forbidden_modules = ["giv.api", "giv.modules", "giv.adapters", "giv.worker"]
+
+[[tool.importlinter.contracts]]
+name = "modules never import adapters, the worker or the API"
+type = "forbidden"
+source_modules = ["giv.modules"]
+forbidden_modules = ["giv.adapters", "giv.worker", "giv.api"]
+
+[[tool.importlinter.contracts]]
+name = "only the worker sends: the API never imports email or push adapters"
+type = "forbidden"
+source_modules = ["giv.api"]
+forbidden_modules = ["giv.adapters.email", "giv.adapters.push", "giv.worker"]
+
+[[tool.importlinter.contracts]]
+name = "adapters depend only on core"
+type = "forbidden"
+source_modules = ["giv.adapters"]
+forbidden_modules = ["giv.api", "giv.modules", "giv.worker"]

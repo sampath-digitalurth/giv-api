@@ -1,0 +1,14 @@
+"""Mappings of the tables the ${module} module uses. The team's SQL owns them (db/schema).
+
+Map only tables and columns that exist in db/schema/. Columns the database fills (ids,
+timestamps) carry FetchedValue, as in src/giv/modules/home/models.py.
+"""
+
+from sqlalchemy.orm import DeclarativeBase
+
+from giv.core.db.base import TYPE_ANNOTATION_MAP, new_metadata
+
+
+class Base(DeclarativeBase):
+    metadata = new_metadata()
+    type_annotation_map = TYPE_ANNOTATION_MAP

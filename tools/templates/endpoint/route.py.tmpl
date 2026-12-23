@@ -1,0 +1,11 @@
+@router.${verb}(
+    "${path}",
+    summary="TODO: what the call does, in a few words",
+${options}
+    openapi_extra=meta(${meta}),
+)
+async def ${name}(
+${parameters}
+) -> ${returns}:
+    """TODO: who may call it, and what it answers (${requirements})."""
+${body}
