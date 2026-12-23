@@ -18,7 +18,7 @@ jobs:
       GIV_REQUIRE_DB: "1"
     steps:
       - uses: actions/checkout@v4
-      - uses: astral-sh/setup-uv@v6
+      - uses: astral-sh/setup-uv@v7
         with:
           enable-cache: true
       - run: uv python install
@@ -31,7 +31,7 @@ jobs:
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
-      - uses: astral-sh/setup-uv@v6
+      - uses: astral-sh/setup-uv@v7
       - run: uv python install
       - run: uv sync --locked
       - run: uv export --format requirements-txt --no-emit-project --output-file "$RUNNER_TEMP/requirements.txt"
@@ -43,7 +43,7 @@ jobs:
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
-      - uses: astral-sh/setup-uv@v6
+      - uses: astral-sh/setup-uv@v7
       - run: uv python install
       - run: uv sync --locked
       - run: uv run python -m tools.checks --only links
